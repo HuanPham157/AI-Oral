@@ -38,8 +38,6 @@ type IconName =
   | 'overview'
   | 'classes'
   | 'exam'
-  | 'recordings'
-  | 'telemetry'
   | 'settings'
   | 'help'
   | 'logout'
@@ -64,8 +62,6 @@ const iconPaths: Record<IconName, string> = {
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
   classes: 'M2 9l10-5 10 5-10 5L2 9z M6 11v5c3 2 9 2 12 0v-5 M22 9v6',
   exam: 'M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z M19 10v1a7 7 0 0 1-14 0v-1 M12 18v4 M8 22h8',
-  recordings: 'M3 10v4 M7 6v12 M11 3v18 M15 8v8 M19 5v14 M23 10v4',
-  telemetry: 'M3 17l6-6 4 4 8-8 M15 7h6v6',
   settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5A7 7 0 0 0 19 12z',
   help: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z',
   logout: 'M10 17l5-5-5-5 M15 12H3 M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6',
@@ -213,7 +209,7 @@ export default function TeacherDashboard() {
 
   return (
     <main className={`min-h-screen ${darkMode ? 'bg-[#eceef3] text-[#202124]' : 'bg-[#f8f8f8] text-[#202124]'}`}>
-      <TeacherSidebar currentPage="overview" signingOut={signingOut} onSignOut={handleSignOut} adminMode={adminMode} unavailableItemsInteractive={false} onUnavailable={(title) => setActiveDialog(title)} />
+      <TeacherSidebar currentPage="overview" signingOut={signingOut} onSignOut={handleSignOut} adminMode={adminMode} onUnavailable={(title) => setActiveDialog(title)} />
 
       <div className="md:ml-[255px]">
         <header className="sticky top-0 z-10 flex min-h-[70px] items-center justify-between gap-3 border-b border-[#e5e5e5] bg-white/95 px-5 backdrop-blur sm:px-8">

@@ -111,7 +111,6 @@ export default function TeacherPageShell({ currentPage, breadcrumb, children }: 
         currentPage={currentPage}
         signingOut={signingOut}
         onSignOut={handleSignOut}
-        unavailableItemsInteractive={false}
         onUnavailable={() => undefined}
       />
       <div className="md:ml-[255px]">

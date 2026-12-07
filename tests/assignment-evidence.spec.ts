@@ -138,7 +138,11 @@ test('E03: chụp trang công việc cá nhân và sidebar (Auth/API mock)', asy
 test('E04: chụp dashboard giảng viên sau khi xác thực (Auth mock)', async ({ page }) => {
   await signIn(page, 'teacher');
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyen Van A!/ })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Điều hướng giảng viên' })).toBeVisible();
+  const teacherNavigation = page.getByRole('navigation', { name: 'Điều hướng giảng viên' });
+  await expect(teacherNavigation).toBeVisible();
+  await expect(teacherNavigation.getByText('Đánh giá AI (tạm hoãn)')).toHaveCount(0);
+  await expect(teacherNavigation.getByText('Kho bản ghi âm')).toHaveCount(0);
+  await expect(teacherNavigation.getByText('Giám sát AI Telemetry')).toHaveCount(0);
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await page.screenshot({ path: path.join(evidenceDirectory, 'E04-teacher-dashboard.png') });
 });
@@ -515,6 +519,8 @@ test('từ chối yêu cầu mở lớp sẽ ẩn khỏi danh sách duyệt', as
 
   await page.goto('/admin');
   await page.getByRole('link', { name: /Duyệt lớp & Học vị GV/ }).click();
+  await expect(page).toHaveURL(/\/admin\/approvals#approval-requests$/);
+  await expect(page.locator('#approval-requests')).toBeInViewport();
   await expect(page.getByText('Lớp cần từ chối')).toBeVisible();
   await page.getByRole('button', { name: '✕ Từ chối (Reject)' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();

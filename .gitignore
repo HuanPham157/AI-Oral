@@ -37,6 +37,10 @@ yarn-error.log*
 # playwright
 /playwright-report/
 /test-results/
+/BaiTap-evidence/
+
+# Local reference copy of the project
+/OgSource/
 
 # vercel
 .vercel
