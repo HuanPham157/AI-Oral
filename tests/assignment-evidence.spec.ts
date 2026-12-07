@@ -176,7 +176,7 @@ test('giảng viên soạn, cập nhật bản nháp và công bố bài tập q
       }),
     });
   });
-  await page.route(`**/api/classes/${classId}/assignments`, async (route) => {
+  await page.route(`**/backend-api/classes/${classId}/assignments`, async (route) => {
     createdPayload = route.request().postDataJSON() as Record<string, unknown>;
     await route.fulfill({
       status: 201,
@@ -184,7 +184,7 @@ test('giảng viên soạn, cập nhật bản nháp và công bố bài tập q
       body: JSON.stringify({ data: { id: assignmentId } }),
     });
   });
-  await page.route(`**/api/assignments/${assignmentId}`, async (route) => {
+  await page.route(`**/backend-api/assignments/${assignmentId}`, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -221,6 +221,14 @@ test('giảng viên soạn, cập nhật bản nháp và công bố bài tập q
     }
     await route.fulfill({ status: 405, contentType: 'application/json', body: JSON.stringify({ error: 'Method not allowed' }) });
   });
+  await page.route(`**/api/assignments/${assignmentId}`, async (route) => {
+    if (route.request().method() === 'PATCH') {
+      publishedStatus = (route.request().postDataJSON() as { status: string }).status;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { status: publishedStatus } }) });
+      return;
+    }
+    await route.continue();
+  });
 
   await page.goto(`/teacher/assignments/create?classId=${classId}`);
   await expect(page.getByRole('heading', { name: 'Soạn bài tập mới' })).toBeVisible();
@@ -230,7 +238,7 @@ test('giảng viên soạn, cập nhật bản nháp và công bố bài tập q
   await page.getByLabel('Tên bài tập').fill('Bài tập kiểm thử giao diện');
   await page.getByLabel('Hướng dẫn chung (không bắt buộc)').fill('Đọc kỹ câu hỏi.');
   await page.getByLabel('Nội dung câu hỏi *').fill('Trình bày cách tham gia lớp.');
-  await page.getByLabel('Đáp án tham khảo (không bắt buộc, chỉ giảng viên xem)').fill('Sinh viên dùng mã lớp.');
+  await page.getByLabel('Đáp án tham khảo', { exact: true }).fill('Sinh viên dùng mã lớp.');
   await page.getByRole('button', { name: 'Lưu nháp' }).click();
 
   await expect(page.getByText('Đã lưu bản nháp. Bạn có thể tiếp tục chỉnh sửa trước khi công bố.')).toBeVisible();
@@ -242,7 +250,7 @@ test('giảng viên soạn, cập nhật bản nháp và công bố bài tập q
 
   await page.goto(`/teacher/assignments/create?classId=${classId}&assignmentId=${assignmentId}`);
   await expect(page.getByLabel('Tên bài tập')).toHaveValue('Bài tập kiểm thử giao diện');
-  await expect(page.getByLabel('Đáp án tham khảo (không bắt buộc, chỉ giảng viên xem)')).toHaveValue('Sinh viên dùng mã lớp.');
+  await expect(page.getByLabel('Đáp án tham khảo', { exact: true })).toHaveValue('Sinh viên dùng mã lớp.');
   await page.getByLabel('Tên bài tập').fill('Bài tập đã chỉnh sửa');
   await page.getByRole('button', { name: 'Cập nhật bản nháp' }).click();
   await expect(page.getByText('Đã cập nhật bản nháp.')).toBeVisible();
@@ -256,7 +264,7 @@ test('giảng viên soạn, cập nhật bản nháp và công bố bài tập q
 test('sinh viên xem đề bài đã công bố mà không nhận đáp án tham khảo', async ({ page }) => {
   const assignmentId = '11111111-1111-4111-8111-111111111112';
   await signIn(page, 'student');
-  await page.route(`**/api/assignments/${assignmentId}`, async (route) => {
+  await page.route(`**/backend-api/assignments/${assignmentId}`, async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -284,7 +292,8 @@ test('sinh viên xem đề bài đã công bố mà không nhận đáp án tham
   await page.goto(`/student/assignments/${assignmentId}`);
   await expect(page.getByRole('heading', { name: 'Bài tập kiểm thử' })).toBeVisible();
   await expect(page.getByText('Giải thích nguyên tắc phân quyền.')).toBeVisible();
-  await expect(page.getByText('Ghi âm, camera, giọng nói và AI chưa được bật.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bắt đầu làm bài' })).toBeVisible();
+  await expect(page.getByText('Đáp án bí mật', { exact: true })).toHaveCount(0);
 });
 
 test('trang lớp sinh viên chỉ có một nút nhập mã lớp', async ({ page }) => {
