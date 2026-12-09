@@ -89,12 +89,54 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
-test('định tuyến sinh viên bằng role chuẩn trong public.users', async ({ page }) => {
+test('TC-01 đăng nhập đúng mật khẩu và định tuyến sinh viên theo role chuẩn', async ({ page }) => {
   await signIn(page, 'student');
   await expect(page.getByRole('heading', { name: /Chào buổi sáng, Nguyen Van A!/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Lớp học đang ghi danh' })).toBeVisible();
   await expect(page.getByText('Chưa có bài tập nào được công bố.')).toBeVisible();
   await expect(page.getByText(/DỮ LIỆU DEMO|CS102-MID-2024-03/)).toHaveCount(0);
+});
+
+test('TC-02 đăng nhập sai mật khẩu báo lỗi và không rời trang đăng nhập', async ({ page }) => {
+  await page.route('**/auth/v1/token*', async (route) => {
+    await route.fulfill({
+      status: 400,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 400,
+        error_code: 'invalid_credentials',
+        msg: 'Invalid login credentials',
+      }),
+    });
+  });
+
+  await page.goto('/login');
+  await page.getByLabel(/Email tài khoản/i).fill('account@example.edu');
+  await page.getByLabel(/^Mật khẩu/i).fill('wrong-password');
+  await page.getByRole('button', { name: /Đăng nhập ngay/i }).click();
+
+  await expect(page.locator('p[role="alert"]')).toHaveText(
+    'Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.',
+  );
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('TC-03 không gửi đăng nhập khi email và mật khẩu để trống', async ({ page }) => {
+  let authRequestCount = 0;
+  await page.route('**/auth/v1/token*', async (route) => {
+    authRequestCount += 1;
+    await route.fulfill({ status: 400, contentType: 'application/json', body: '{}' });
+  });
+
+  await page.goto('/login');
+  const emailInput = page.getByLabel(/Email tài khoản/i);
+  const passwordInput = page.getByLabel(/^Mật khẩu/i);
+  await page.getByRole('button', { name: /Đăng nhập ngay/i }).click();
+
+  expect(await emailInput.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(false);
+  expect(await passwordInput.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(false);
+  expect(authRequestCount).toBe(0);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test('định tuyến giảng viên bằng role chuẩn và không hiển thị lớp mẫu', async ({ page }) => {

@@ -1,0 +1,8 @@
+Command: npx playwright test tests/auth-routing.spec.ts --project=chromium --grep "TC-0" --reporter=list
+
+Running 3 tests using 1 worker
+PASS TC-01: valid password signs in and routes to the student dashboard
+PASS TC-02: invalid password shows an error and stays on the login page
+PASS TC-03: empty email and password do not send an authentication request
+
+Result: 3 passed, 0 failed (Chromium; 33.3 seconds)

@@ -1,0 +1,21 @@
+AIOralCheck automated test run
+Run time: 2026-12-09 19:01:36 +07:00
+Database CRUD opt-in: False
+
+[PASS] Playwright Chromium E2E (local/mocked; excludes database-writing integration cases)
+  33 passed (1.2m)
+[PASS] cheating-api Python tests
+  9 passed in 1.31s
+[PASS] AI grader Python tests
+  64 passed in 23.46s
+[PASS] ESLint
+  ✖ 64 problems (0 errors, 64 warnings)
+[PASS] TypeScript type check
+  completed
+[PASS] Next.js production build
+  ✓ Compiled successfully in 1896ms; Finished TypeScript in 3.1s ...
+
+Test cases: 106 passed, 0 failed, 0 skipped
+Suites passed: 6/6
+Suites failed: 0
+Detailed raw output is not stored; run an individual command to inspect failures.
