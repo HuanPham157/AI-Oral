@@ -120,7 +120,9 @@ test('E01: chụp giao diện đăng ký sau khi gửi thành công (Auth mock)'
 test('E02: chụp dashboard sinh viên sau khi xác thực (Auth mock)', async ({ page }) => {
   await signIn(page, 'student');
   await expect(page.getByRole('heading', { name: /Chào buổi sáng, Nguyen Van A!/ })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Điều hướng sinh viên' })).toBeVisible();
+  const studentNavigation = page.getByRole('navigation', { name: 'Điều hướng sinh viên' });
+  await expect(studentNavigation).toBeVisible();
+  await expect(studentNavigation.getByText(/Phòng thi AI/i)).toHaveCount(0);
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await page.screenshot({ path: path.join(evidenceDirectory, 'E02-student-dashboard.png') });
 });
