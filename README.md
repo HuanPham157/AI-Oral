@@ -1,23 +1,8 @@
-# Dự án: Việc học của tôi (OralEval IE104) - Hoàn thiện & Triển khai Website (Bài thực hành 2)
+# Dự án: Việc học của tôi (OralEval IE104)
 
-Ứng dụng web quản lý danh sách công việc học tập và cấu hình câu hỏi vấn đáp cho hệ thống **OralEval IE104**, được xây dựng bằng Next.js App Router, TypeScript, Tailwind CSS, kết nối lưu trữ thật trên **Supabase PostgreSQL**, xác thực người dùng bằng **Supabase Auth**, phân quyền dữ liệu bằng **Row Level Security (RLS)**, kiểm thử tự động với **Playwright** và triển khai trực tuyến trên **Vercel Free**.
+Ứng dụng web quản lý danh sách công việc học tập và cấu hình câu hỏi vấn đáp cho hệ thống **OralEval IE104**, được xây dựng bằng Next.js App Router, TypeScript, Tailwind CSS, kết nối lưu trữ thật trên **Supabase PostgreSQL**, xác thực người dùng bằng **Supabase Auth**, phân quyền dữ liệu bằng **Row Level Security (RLS)**, kiểm thử tự động với **Playwright** và triển khai trực tuyến trên **Vercel Free kết hợp với Railway Free**.
 
----
-
-## 1. Điểm nổi bật & Khác biệt giữa Bài 1 và Bài 2
-
-| Tiêu chí | Bài thực hành 1 (Frontend Mock) | Bài thực hành 2 (Fullstack Production) |
-|:---|:---|:---|
-| **Lưu trữ dữ liệu** | In-memory React State (mất khi reload) | **Supabase PostgreSQL** thật (dữ liệu bền vững sau reload) |
-| **Xác thực (Auth)** | Form mô phỏng, có link bỏ qua | **Supabase Auth** thật, phiên làm việc an toàn, tự động redirect |
-| **Phân quyền (Authz)** | Không phân quyền | **Row Level Security (RLS)** ở Database + JWT Bearer Token ở API |
-| **Kiến trúc** | Client-only component | **Client ↔ Next.js API Routes (`/api/tasks`) ↔ Supabase Database** |
-| **Môi trường chạy** | Chỉ localhost:3000 | **Localhost + Triển khai Production trên Vercel** |
-| **Kiểm thử** | Thao tác thủ công cơ bản | **12 Test Cases (T01–T12) + Playwright E2E Testing** |
-
----
-
-## 2. Hướng dẫn thiết lập Cơ sở dữ liệu Supabase & Môi trường
+## Hướng dẫn thiết lập Cơ sở dữ liệu Supabase & Môi trường
 
 ### Bước 1: Tạo Project trên Supabase
 1. Truy cập [https://supabase.com/dashboard](https://supabase.com/dashboard) và đăng nhập/đăng ký tài khoản.
@@ -115,7 +100,7 @@
 4. Với tài khoản thử nghiệm tạo thủ công, đánh dấu **Auto Confirm Email** để có thể đăng nhập ngay.
 
 ### Bước 4: Cấu hình biến môi trường tại máy Local
-Tại thư mục gốc dự án, sao chép `.env.example` thành `.env.local` (tệp này đã được `.gitignore` bảo vệ, tuyệt đối không đưa lên GitHub). Đây là nguồn cấu hình local duy nhất cho Next.js, NestJS và AI service. Giữ URL/key Supabase trong các biến `NEXT_PUBLIC_*` hiện có; backend ánh xạ trực tiếp các biến này, không cần khai báo lại bằng tên khác.
+Tại thư mục gốc dự án, sao chép `.env.example` thành `.env.local`. Đây là nguồn cấu hình local duy nhất cho Next.js, NestJS và AI service. Giữ URL/key Supabase trong các biến `NEXT_PUBLIC_*` hiện có; backend ánh xạ trực tiếp các biến này, không cần khai báo lại bằng tên khác.
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
@@ -221,47 +206,3 @@ npx playwright test --project=chromium
 # 5. Xem báo cáo chi tiết kiểm thử Playwright dạng trực quan
 npx playwright show-report
 ```
-
-*Ma trận kết quả kiểm thử 12 kịch bản chi tiết xem tại [`docs/test-results.md`](file:///d:/HocTap/Nam%203/HK1/IE104/viec-hoc/docs/test-results.md).*
-
----
-
-## 5. Hướng dẫn Triển khai lên Vercel Free
-
-1. Đưa mã nguồn sạch lên GitHub:
-   ```bash
-   git add .
-   git commit -m "Finish lab 2 database, auth and tests"
-   git push origin main
-   ```
-   *(Kiểm tra đảm bảo `.env.local` không bị đẩy lên GitHub).*
-2. Đăng nhập [https://vercel.com](https://vercel.com), chọn **Add New...** → **Project**.
-3. Kết nối với tài khoản GitHub và chọn repository `viec-hoc`.
-4. Tại mục **Environment Variables**, thêm các biến dùng bởi frontend:
-   - `NEXT_PUBLIC_SUPABASE_URL` = Giá trị Project URL của bạn
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Giá trị Publishable Key của bạn
-5. Để bật luồng vấn đáp, deploy NestJS API, worker và AI service riêng. Cấu hình cùng tên biến (`NEXT_PUBLIC_SUPABASE_*`, `DATABASE_URL`, `SUPABASE_SECRET_KEY`, `AI_SERVICE_TOKEN` và các biến model) trong environment của host tương ứng; đặt `BACKEND_URL` trên Vercel trỏ tới NestJS API. Không đưa khóa server vào biến `NEXT_PUBLIC_*`.
-6. Nhấn **Deploy** và chờ trạng thái **Ready**.
-7. Truy cập đường dẫn `https://viec-hoc-*.vercel.app` để nghiệm thu các kịch bản đã cấu hình.
-
----
-
-## 6. Câu hỏi chứng minh hiểu bài (Trả lời phỏng vấn / Báo cáo)
-
-1. **Dữ liệu nằm ở đâu sau khi tắt máy phát triển?**  
-   *Trả lời:* Dữ liệu nằm an toàn và bền vững trên hệ quản trị cơ sở dữ liệu **Supabase PostgreSQL** trên đám mây, không nằm ở RAM máy học hay LocalStorage. Tắt máy phát triển thì dữ liệu vẫn còn nguyên.
-
-2. **Vì sao backend không nhận `user_id` từ form để xác định chủ sở hữu?**  
-   *Trả lời:* Người dùng có thể chỉnh sửa payload gửi lên qua DevTools/Postman để giả mạo `user_id` của người khác. Backend chỉ trích xuất và xác thực `user.id` từ Bearer Token JWT do Supabase Auth ký thông qua `authRequest()`.
-
-3. **RLS khác ẩn nút Sửa như thế nào?**  
-   *Trả lời:* Ẩn nút Sửa chỉ là che giấu trên tầng giao diện (UI protection). Kẻ tấn công vẫn có thể tự gửi HTTP request trực tiếp tới API hoặc database. **RLS** là tầng phòng thủ sâu tại nhân cơ sở dữ liệu PostgreSQL (`USING auth.uid() = user_id`), chặn đứng hành vi truy xuất trái phép dù kẻ tấn công biết chính xác ID dữ liệu.
-
-4. **Vì sao `getSession` phía trình duyệt chưa đủ để API tin người dùng?**  
-   *Trả lời:* `getSession` ở client chỉ đọc dữ liệu lưu tạm ở trình duyệt (có thể bị giả mạo hoặc hết hạn). API phía server phải gọi `getUser(token)` gửi tới Supabase Auth server để xác thực chữ ký số mật mã của JWT.
-
-5. **Vì sao `npm run build` thành công chưa chứng minh phân quyền đúng?**  
-   *Trả lời:* `build` chỉ kiểm tra cú pháp, đóng gói tài nguyên tĩnh và kiểm tra kiểu TypeScript hợp lệ tại thời điểm compile time. Phân quyền là logic nghiệp vụ động tại runtime (liên quan đến JWT, SQL Policies, RLS).
-
-6. **Sau khi đổi biến môi trường trên Vercel cần làm gì?**  
-   *Trả lời:* Cần tiến hành **Redeploy** lại bản build mới nhất (Project → Deployments → Redeploy), vì các biến môi trường có tiền tố `NEXT_PUBLIC_` được Next.js nhúng trực tiếp vào bundle mã nguồn tĩnh ở thời điểm build.
