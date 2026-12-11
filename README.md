@@ -1,23 +1,8 @@
-# Dự án: Việc học của tôi (OralEval IE104) - Hoàn thiện & Triển khai Website (Bài thực hành 2)
+# Dự án: Việc học của tôi (OralEval IE104)
 
 Ứng dụng web quản lý danh sách công việc học tập và cấu hình câu hỏi vấn đáp cho hệ thống **OralEval IE104**, được xây dựng bằng Next.js App Router, TypeScript, Tailwind CSS, kết nối lưu trữ thật trên **Supabase PostgreSQL**, xác thực người dùng bằng **Supabase Auth**, phân quyền dữ liệu bằng **Row Level Security (RLS)**, kiểm thử tự động với **Playwright** và triển khai trực tuyến trên **Vercel Free**.
 
----
-
-## 1. Điểm nổi bật & Khác biệt giữa Bài 1 và Bài 2
-
-| Tiêu chí | Bài thực hành 1 (Frontend Mock) | Bài thực hành 2 (Fullstack Production) |
-|:---|:---|:---|
-| **Lưu trữ dữ liệu** | In-memory React State (mất khi reload) | **Supabase PostgreSQL** thật (dữ liệu bền vững sau reload) |
-| **Xác thực (Auth)** | Form mô phỏng, có link bỏ qua | **Supabase Auth** thật, phiên làm việc an toàn, tự động redirect |
-| **Phân quyền (Authz)** | Không phân quyền | **Row Level Security (RLS)** ở Database + JWT Bearer Token ở API |
-| **Kiến trúc** | Client-only component | **Client ↔ Next.js API Routes (`/api/tasks`) ↔ Supabase Database** |
-| **Môi trường chạy** | Chỉ localhost:3000 | **Localhost + Triển khai Production trên Vercel** |
-| **Kiểm thử** | Thao tác thủ công cơ bản | **12 Test Cases (T01–T12) + Playwright E2E Testing** |
-
----
-
-## 2. Hướng dẫn thiết lập Cơ sở dữ liệu Supabase & Môi trường
+## Hướng dẫn thiết lập Cơ sở dữ liệu Supabase & Môi trường
 
 ### Bước 1: Tạo Project trên Supabase
 1. Truy cập [https://supabase.com/dashboard](https://supabase.com/dashboard) và đăng nhập/đăng ký tài khoản.
